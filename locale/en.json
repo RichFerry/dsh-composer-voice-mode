@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Composer Voice Mode",
+    "description": "Voice mode lives in the composer's send-button slot: five vertical bars when idle, a cross when active and listening, and the native send arrow as soon as you type. Typing or using the native voice input still submits through DSH's own send, steer and queue rules. No extra panel opens; the DSH chat and its streaming output stay exactly as they are. Every finalized stage reply and the final reply are queued for read-aloud in order. Speech auto-sends after about 2 seconds of silence (60-second cap per utterance), and typed messages trigger reading too. This is turn-based, not real-time speech; code blocks, tables and formulas follow the existing Read aloud skip rules. Requires the Voice input and Read aloud plugins and their credentials; recognition and reading may be billed to your DeepSeek account or API key. Recordings are kept only in memory for the current transcription and are never saved; the microphone opens only while listening. Voice mode exits on window blur, hidden page, session change, or when another surface takes over the composer.",
+    "detail": "docs/DETAIL.md"
+  }
+}

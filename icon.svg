@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <defs>
+    <linearGradient id="vmIconBg" x1="8" y1="6" x2="28" y2="31" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6482ff"/>
+      <stop offset="1" stop-color="#405cf0"/>
+    </linearGradient>
+  </defs>
+  <circle cx="18" cy="18" r="16" fill="url(#vmIconBg)"/>
+  <circle cx="18" cy="18" r="16" fill="none" stroke="#ffffff" stroke-opacity="0.16"/>
+  <g fill="#ffffff">
+    <rect x="10.6" y="15" width="2.1" height="6" rx="1.05"/>
+    <rect x="13.85" y="12.6" width="2.1" height="10.8" rx="1.05"/>
+    <rect x="17.1" y="10.6" width="2.1" height="14.8" rx="1.05"/>
+    <rect x="20.35" y="13" width="2.1" height="10" rx="1.05"/>
+    <rect x="23.6" y="15" width="2.1" height="6" rx="1.05"/>
+  </g>
+</svg>

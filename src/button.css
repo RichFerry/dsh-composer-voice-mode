@@ -1,0 +1,395 @@
+/* Composer-native Voice mode: send-button replacement and compact popovers. */
+.vm-anchor {
+  display: inline-block;
+  flex: none;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.vm-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Fixed circle positioned over the host composer's primary send button. */
+.vm-send {
+  position: fixed;
+  z-index: 9;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--dsw-alias-button-info-fill, #4d6bfe);
+  color: var(--dsw-alias-label-on-color, #ffffff);
+  font: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms ease, opacity 140ms ease, box-shadow 160ms ease;
+}
+@media (hover: hover) {
+  .vm-send:hover:not(:disabled) {
+    background: var(--dsw-alias-button-info-hover, #3f5be0);
+  }
+}
+.vm-send:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.vm-send:focus-visible {
+  outline: 2px solid var(--dsw-alias-button-info-fill, #4d6bfe);
+  outline-offset: 2px;
+}
+.vm-send:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+/* The host's "sending" primary keeps its full fill while it waits for acceptance.
+   The replacement arrow mirrors that state, so a quick submit never dims or
+   swaps to a transient spinner. */
+.vm-send.vm-send-sending:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+.vm-send svg {
+  display: block;
+  flex: none;
+}
+
+/* Voice mode off uses the same solid primary state as the send button; only the
+   five-bar icon differs. Voice mode on swaps those bars for a cross and adds a
+   gentle pulse to mark that listening is live. */
+.vm-send-voice.vm-send-on {
+  opacity: 1;
+  animation: vm-voice-pulse 2.6s ease-out infinite;
+}
+
+.vm-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+}
+.vm-icon-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+.vm-icon-bars i {
+  display: block;
+  flex: none;
+  width: 2px;
+  border-radius: 999px;
+  background: currentColor;
+}
+.vm-icon-bars i:nth-child(1) { height: 5px; }
+.vm-icon-bars i:nth-child(2) { height: 9px; }
+.vm-icon-bars i:nth-child(3) { height: 13px; }
+.vm-icon-bars i:nth-child(4) { height: 9px; }
+.vm-icon-bars i:nth-child(5) { height: 5px; }
+.vm-icon-cross {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.55);
+  transition: opacity 160ms ease, transform 180ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.vm-icon-cross i {
+  position: absolute;
+  display: block;
+  width: 13px;
+  height: 2px;
+  border-radius: 999px;
+  background: currentColor;
+}
+.vm-icon-cross i:nth-child(1) { transform: rotate(45deg); }
+.vm-icon-cross i:nth-child(2) { transform: rotate(-45deg); }
+.vm-send-on .vm-icon-bars {
+  opacity: 0;
+  transform: scale(0.55);
+}
+.vm-send-on .vm-icon-cross {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@keyframes vm-voice-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--dsw-alias-button-info-fill, #4d6bfe) 44%, transparent); }
+  70% { box-shadow: 0 0 0 5px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+@keyframes vm-pop-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Popovers: setup checklist, errors and brief notices anchored above the composer. */
+.vm-popover-anchor {
+  position: fixed;
+  z-index: 9;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+.vm-popover {
+  pointer-events: auto;
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(70vh, 540px);
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary, #1c2330) 12%, transparent);
+  border-radius: 16px;
+  background: var(--dsw-alias-bg-overlay, var(--dsw-alias-bg-layer-1, #ffffff));
+  color: var(--dsw-alias-label-primary, #1c2330);
+  box-shadow: 0 18px 48px rgba(15, 22, 50, 0.22), 0 2px 6px rgba(15, 22, 50, 0.08);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 19px;
+  animation: vm-pop-in 140ms ease-out both;
+  scrollbar-width: thin;
+}
+.vm-popover button {
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.vm-popover button:focus-visible {
+  outline: 2px solid var(--dsw-alias-button-info-fill, #4d6bfe);
+  outline-offset: 2px;
+}
+.vm-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.vm-pop-title {
+  font-size: 13.5px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  color: var(--dsw-alias-label-primary, #1c2330);
+}
+.vm-pop-title-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.vm-pop-icon-error {
+  display: inline-flex;
+  flex: none;
+  color: var(--dsw-alias-state-error-primary, #d9534f);
+}
+.vm-pop-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary, #5f6b7a);
+  cursor: pointer;
+}
+.vm-pop-close:hover {
+  background: color-mix(in srgb, var(--dsw-alias-label-primary, #1c2330) 8%, transparent);
+  color: var(--dsw-alias-label-primary, #1c2330);
+}
+.vm-pop-body {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  line-height: 19px;
+  color: var(--dsw-alias-label-primary, #1c2330);
+  overflow-wrap: anywhere;
+}
+.vm-popover-setup .vm-pop-body {
+  color: var(--dsw-alias-label-secondary, #5f6b7a);
+}
+.vm-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 11px;
+}
+.vm-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary, #1c2330) 8%, transparent);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--dsw-alias-bg-base, #f7f8fb) 60%, transparent);
+}
+.vm-check-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--dsw-alias-button-info-fill, #4d6bfe) 10%, transparent);
+  color: var(--dsw-alias-button-info-fill, #4d6bfe);
+}
+.vm-check-copy {
+  flex: 1;
+  min-width: 0;
+}
+.vm-check-title {
+  font-size: 12.5px;
+  line-height: 17px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary, #1c2330);
+}
+.vm-check-detail {
+  margin-top: 1px;
+  font-size: 11.5px;
+  line-height: 16px;
+  color: var(--dsw-alias-label-secondary, #5f6b7a);
+}
+.vm-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dsw-alias-state-idle-primary, #8b95a5);
+}
+.vm-dot[data-tone="success"] {
+  background: var(--dsw-alias-state-success-primary, #22a06b);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dsw-alias-state-success-primary, #22a06b) 16%, transparent);
+}
+.vm-dot[data-tone="warn"] {
+  background: var(--dsw-alias-state-warn-primary, #d9932b);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dsw-alias-state-warn-primary, #d9932b) 16%, transparent);
+}
+.vm-dot[data-tone="error"] {
+  background: var(--dsw-alias-state-error-primary, #d9534f);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dsw-alias-state-error-primary, #d9534f) 16%, transparent);
+}
+.vm-dot[data-tone="ongoing"] {
+  background: var(--dsw-alias-button-info-fill, #4d6bfe);
+  animation: vm-dot-pulse 1.2s ease-in-out infinite;
+}
+.vm-pop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+.vm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary, #1c2330) 14%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dsw-alias-label-primary, #1c2330);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, filter 120ms ease;
+}
+.vm-btn:hover {
+  background: color-mix(in srgb, var(--dsw-alias-label-primary, #1c2330) 7%, transparent);
+  border-color: color-mix(in srgb, var(--dsw-alias-label-primary, #1c2330) 22%, transparent);
+}
+.vm-btn-primary {
+  border-color: transparent;
+  background: var(--dsw-alias-button-info-fill, #4d6bfe);
+  color: var(--dsw-alias-label-on-color, #ffffff);
+}
+.vm-btn-primary:hover {
+  background: var(--dsw-alias-button-info-hover, #3f5be0);
+  border-color: transparent;
+}
+.vm-pop-help {
+  margin: 9px 0 0;
+  font-size: 11.5px;
+  line-height: 17px;
+  color: var(--dsw-alias-label-secondary, #5f6b7a);
+}
+.vm-pop-note {
+  margin: 10px 0 0;
+  padding-top: 9px;
+  border-top: 1px solid color-mix(in srgb, var(--dsw-alias-label-primary, #1c2330) 9%, transparent);
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--dsw-alias-label-secondary, #5f6b7a);
+}
+.vm-popover-notice {
+  padding: 9px 8px 9px 11px;
+}
+.vm-notice-pop {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.vm-notice-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--dsw-alias-button-info-fill, #4d6bfe);
+}
+.vm-notice-text {
+  flex: 1;
+  min-width: 0;
+  padding-top: 1px;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-primary, #1c2330);
+  overflow-wrap: anywhere;
+}
+.vm-popover-notice .vm-pop-close {
+  margin-top: -1px;
+  width: 22px;
+  height: 22px;
+}
+@keyframes vm-dot-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vm-send,
+  .vm-icon-bars,
+  .vm-icon-cross,
+  .vm-popover,
+  .vm-dot[data-tone="ongoing"],
+  .vm-send-voice.vm-send-on {
+    animation: none !important;
+    transition: none !important;
+  }
+  .vm-send-voice.vm-send-on {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--dsw-alias-button-info-fill, #4d6bfe) 20%, transparent);
+  }
+}

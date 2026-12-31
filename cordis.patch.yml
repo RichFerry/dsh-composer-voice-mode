@@ -1,0 +1,4 @@
+# Composer Voice Mode is a Client-only bundle over the existing voice-input and read-aloud services.
+- insert:
+    - id: composer-voice-mode
+      name: dsh-composer-voice-mode
